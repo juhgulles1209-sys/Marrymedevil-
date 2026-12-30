@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <title>marryme</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      min-height: 100svh;
+      overflow: hidden;
+      background: #050505;
+      color: #fff;
+      font-family: Georgia, "Times New Roman", serif;
+      display: grid;
+      place-items: center;
+    }
+    main {
+      width: min(720px, 92vw);
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      padding: 36px 18px;
+    }
+    .brand {
+      position: absolute;
+      top: 28px;
+      left: 0;
+      right: 0;
+      color: #f4a6c4;
+      font: 600 12px/1.2 Arial, sans-serif;
+      letter-spacing: .42em;
+      text-transform: lowercase;
+    }
+    .message {
+      font-size: clamp(1.35rem, 4.2vw, 2.35rem);
+      line-height: 1.55;
+      font-weight: 400;
+      max-width: 660px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    .message.visible { opacity: 1; transform: translateY(0); }
+    .question { margin-bottom: 34px; }
+    .buttons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      min-height: 56px;
+      width: 100%;
+      position: relative;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 32px;
+      min-width: 112px;
+      font: 600 15px Arial, sans-serif;
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #yes {
+      background: #f3a1c1;
+      color: #16070e;
+      box-shadow: 0 0 24px #f3a1c133;
+    }
+    #yes:hover { background: #ffb8d2; transform: scale(1.06); }
+    #no {
+      background: #fff;
+      color: #111;
+      position: fixed;
+      z-index: 5;
+      left: calc(50% + 72px);
+      top: 60%;
+      touch-action: manipulation;
+    }
+    .final {
+      max-width: 690px;
+      font-size: clamp(1.45rem, 4.5vw, 2.5rem);
+      line-height: 1.65;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+    .final.visible { opacity: 1; }
+    .hidden { display: none !important; }
+    .heart {
+      color: #f3a1c1;
+      display: inline-block;
+      margin-top: 22px;
+      font-size: 24px;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse { 50% { transform: scale(1.22); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">marryme</div>
+
+    <section id="intro" class="message">
+      perante tudo que passamos.. gostaria eu, de ser o macho da relação e oficializar nosso inferno particular.
+    </section>
+
+    <section id="proposal" class="hidden">
+      <div id="question" class="message question">
+        Então, meu diabo… gostaria de namorar comigo?
+      </div>
+      <div class="buttons">
+        <button id="yes" type="button">sim</button>
+      </div>
+    </section>
+
+    <section id="accepted" class="final hidden">
+      que bom que aceitou meu bem.. agora, seremos eu e você para sempre. s e m p r e . Eu te amo ;)
+      <div class="heart">♥</div>
+    </section>
+  </main>
+
+  <button id="no" type="button" aria-label="não">não</button>
+
+  <script>
+    const intro = document.getElementById('intro');
+    const proposal = document.getElementById('proposal');
+    const question = document.getElementById('question');
+    const accepted = document.getElementById('accepted');
+    const yes = document.getElementById('yes');
+    const no = document.getElementById('no');
+
+    // A primeira frase desaparece; depois a pergunta aparece.
+    window.setTimeout(() => {
+      intro.classList.remove('visible');
+      window.setTimeout(() => {
+        intro.classList.add('hidden');
+        proposal.classList.remove('hidden');
+        requestAnimationFrame(() => question.classList.add('visible'));
+        moveNo();
+      }, 850);
+    }, 2800);
+
+    function moveNo() {
+      const margin = 18;
+      const maxX = Math.max(margin, window.innerWidth - no.offsetWidth - margin);
+      const maxY = Math.max(margin, window.innerHeight - no.offsetHeight - margin);
+      const x = margin + Math.random() * (maxX - margin);
+      const y = margin + Math.random() * (maxY - margin);
+      no.style.left = `${x}px`;
+      no.style.top = `${y}px`;
+    }
+
+    // Foge antes do clique, inclusive em telas sensíveis ao toque.
+    no.addEventListener('pointerenter', moveNo);
+    no.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      moveNo();
+    });
+    no.addEventListener('click', (event) => {
+      event.preventDefault();
+      moveNo();
+    });
+    window.addEventListener('resize', moveNo);
+
+    yes.addEventListener('click', () => {
+      proposal.classList.add('hidden');
+      no.classList.add('hidden');
+      accepted.classList.remove('hidden');
+      requestAnimationFrame(() => accepted.classList.add('visible'));
+    });
+
+    // Garante que a primeira frase já entre com a transição.
+    requestAnimationFrame(() => intro.classList.add('visible'));
+  </script>
+</body>
+</html>
